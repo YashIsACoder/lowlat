@@ -1,0 +1,4 @@
+# build output
+test
+*.dSYM/
+.DS_Store
