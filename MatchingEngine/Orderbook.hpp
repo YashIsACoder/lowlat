@@ -47,12 +47,23 @@ class OrderBook {
   std::map<Price, std::list<Order>> asks_;
 
 public:
-  AddResult add(const Order &o);
+  AddResult add(const Order &o) {}
+
   bool cancel(OrderId id);
   bool modify(OrderId id, Price newPrice, Quantity newQuantity);
 
-  std::optional<Price> bestBid() const;
-  std::optional<Price> bestAsk() const;
+  std::optional<Price> bestBid() const {
+    if (bids_.size()) {
+      return bids_.begin()->first;
+    }
+    return std::nullopt;
+  }
+  std::optional<Price> bestAsk() const {
+    if (asks_.size()) {
+      return asks_.begin()->first;
+    }
+    return std::nullopt;
+  }
   Quantity volumeAt(Side side, Price price) const;
   std::vector<Level> depth(Side side, std::size_t n_levels) const;
 };
