@@ -66,6 +66,7 @@ public:
     std::vector<Trade> res{};
     if (o.side == Side::Buy) {
       while (qx > 0 && asks_.size() && px >= bestAsk()) {
+        auto &level = asks_.begin()->second;
         Order &front = level.front();
         Quantity qty = std::min(qx, front.quantity);
         res.push_back({o.id, front.id, front.price, qty});
@@ -76,9 +77,19 @@ public:
         if (!front.quantity) {
           index_.erase(front.id);
           level.pop_front();
+          if (level.empty()) {
+            asks_.erase(asks_.begin());
+          }
         }
       }
     } else {
+    }
+
+    if (qx > 0) {
+      Order rest = o;
+      rest.quantity = qx;
+      auto &level = (o.side == Side::Buy) ? bids_[px] : asks_[px];
+      index_[id] = std::prev(level.end());
     }
 
     return {Outcome::Accepted, res};
@@ -95,7 +106,7 @@ public:
     level.erase(index_[id]);
     index_.erase(id);
 
-    if (!level.size()) {
+    if (level.empty()) {
       if (side == Side::Buy) {
         bids_.erase(px);
       } else {
