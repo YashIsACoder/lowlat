@@ -108,7 +108,23 @@ public:
     return qty;
   }
 
-  std::vector<Level> depth(Side side, std::size_t n_levels) const;
+  std::vector<Level> depth(Side side, std::size_t n_levels) const {
+    std::vector<Level> out{};
+
+    if (side == Side::Buy) {
+      for (auto it = bids_.begin(); it != bids_.end() && out.size() < n_levels;
+           ++it) {
+        out.push_back({it->first, volumeAt(side, it->first)});
+      }
+    } else {
+      for (auto it = asks_.begin(); it != asks_.end() && out.size() < n_levels;
+           ++it) {
+        out.push_back({it->first, volumeAt(side, it->first)});
+      }
+    }
+
+    return out;
+  }
 };
 
 } // namespace lowlat
