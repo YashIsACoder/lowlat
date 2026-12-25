@@ -45,7 +45,7 @@ struct Level {
 class OrderBook {
   std::map<Price, std::list<Order>, std::greater<Price>> bids_;
   std::map<Price, std::list<Order>> asks_;
-  std::unordered_map<OrderId, std::list<OrderId>::iterator> index_;
+  std::unordered_map<OrderId, std::list<Order>::iterator> index_;
 
 public:
   AddResult add(const Order &o) {
@@ -60,10 +60,9 @@ public:
     AddResult res{};
 
     auto px = o.price;
-
     std::list<Order> &level = (o.side == Side::Buy) ? bids_[px] : asks_[px];
-
     level.push_back(o);
+    index_[id] = std::prev(level.end());
 
     return res;
   }
