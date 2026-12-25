@@ -58,21 +58,30 @@ public:
     if (index_.find(id) != index_.end())
       return {Outcome::DuplicateId, {}};
 
-    AddResult res{};
-
     auto px = o.price;
     std::list<Order> &level = (o.side == Side::Buy) ? bids_[px] : asks_[px];
     level.push_back(o);
     index_[id] = std::prev(level.end());
 
+    std::vector<Trade> res{};
     if (o.side == Side::Buy) {
       while (qx > 0 && asks_.size() && px >= bestAsk()) {
-      }
+        Order &front = level.front();
+        Quantity qty = std::min(qx, front.quantity);
+        res.push_back({o.id, front.id, front.price, qty});
 
+        qx -= qty;
+        front.quantity -= qty;
+
+        if (!front.quantity) {
+          index_.erase(front.id);
+          level.pop_front();
+        }
+      }
     } else {
     }
 
-    return res;
+    return {Outcome::Accepted, res};
   }
 
   bool cancel(OrderId id) {
