@@ -49,6 +49,14 @@ class OrderBook {
 
 public:
   AddResult add(const Order &o) {
+    auto qx = o.quantity;
+    auto id = o.id;
+
+    if (qx <= 0)
+      return {Outcome::InvalidQuantity, {}};
+    if (index_.find(id) != index_.end())
+      return {Outcome::DuplicateId, {}};
+
     AddResult res{};
 
     return res;
