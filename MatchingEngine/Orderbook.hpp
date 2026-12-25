@@ -43,7 +43,7 @@ struct Level {
 };
 
 class OrderBook {
-  std::map<Price, std::list<Order>> bids_;
+  std::map<Price, std::list<Order>, std::greater<Price>> bids_;
   std::map<Price, std::list<Order>> asks_;
   std::unordered_map<OrderId, std::list<OrderId>::iterator> index_;
 
