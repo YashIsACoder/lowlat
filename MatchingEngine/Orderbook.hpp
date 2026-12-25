@@ -1,45 +1,60 @@
-#include <utility>
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <list>
+#include <map>
+#include <optional>
+#include <unordered_map>
 #include <vector>
 
 namespace lowlat {
 
+using Price = std::int64_t;
+using OrderId = std::int64_t;
+using Quantity = std::int64_t;
+
 enum class Side { Buy, Sell };
 
-enum class Outcome { Accepted, Duplicate, NoQuantity };
+enum class Outcome { Accepted, DuplicateId, InvalidQuantity };
 
 struct Order {
-  std::size_t id_;
-  Side side_;
-  std::size_t price_;
-  std::size_t quantity_;
+  OrderId id;
+  Side side;
+  Price price;
+  Quantity quantity;
 };
 
 struct Trade {
-  std::size_t buy_id_;
-  std::size_t sell_id_;
-  std::size_t price_;
-  std::size_t quantity_;
+  OrderId buy_id;
+  OrderId sell_id;
+  Price price;
+  Quantity quantity;
 };
 
-struct TradeInfo {
-  Outcome res_;
-  std::vector<Trade> trades_{};
+struct AddResult {
+  Outcome outcome;
+  std::vector<Trade> trades;
+};
+
+struct Level {
+  Price price;
+  Quantity volume;
 };
 
 class OrderBook {
-public:
-  TradeInfo add(const Order &o) {
-    auto id = o.id_;
-    auto px = o.price_;
-    auto qx = o.quantity_;
-  }
+  std::map<Price, std::list<Order>> bids_;
+  std::map<Price, std::list<Order>> asks_;
 
-  bool cancel(std::size_t id) {}
-  bool modify(std::size_t id, std::size_t newPrice, std::size_t newQuantity) {}
-  std::size_t bestBid() {}
-  std::size_t bestAsk() {}
-  std::size_t volumeAt(const Side side, std::size_t price) {}
-  std::size_t depth(const Side side, std::size_t n_levels) {}
+public:
+  AddResult add(const Order &o);
+  bool cancel(OrderId id);
+  bool modify(OrderId id, Price newPrice, Quantity newQuantity);
+
+  std::optional<Price> bestBid() const;
+  std::optional<Price> bestAsk() const;
+  Quantity volumeAt(Side side, Price price) const;
+  std::vector<Level> depth(Side side, std::size_t n_levels) const;
 };
 
-}; // namespace lowlat
+} // namespace lowlat
