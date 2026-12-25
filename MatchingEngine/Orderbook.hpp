@@ -143,11 +143,13 @@ public:
 
     if (newPrice == oldPrice && newQuantity < oldQty) {
       o.quantity = newQuantity;
-    } else if (newPrice > oldPrice || newQuantity > oldQty) {
-      Order newOrder = {id, o.side, newPrice, newQuantity};
-      cancel(id);
-      add(newOrder);
+      return true;
     }
+    Order newOrder = {id, o.side, newPrice, newQuantity};
+    cancel(id);
+    add(newOrder);
+
+    return true;
   }
 
   std::optional<Price> bestBid() const {
