@@ -68,7 +68,20 @@ public:
     return res;
   }
 
-  bool cancel(OrderId id);
+  bool cancel(OrderId id) {
+    if (index_.find(id) == index_.end())
+      return false;
+    auto side = index_[id]->side;
+    auto px = index_[id]->price;
+
+    std::list<Order> &level = (side == Side::Buy) ? bids_[px] : asks_[px];
+
+    level.erase(index_[id]);
+    index_.erase(id);
+
+    return true;
+  }
+
   bool modify(OrderId id, Price newPrice, Quantity newQuantity);
 
   std::optional<Price> bestBid() const {
