@@ -137,11 +137,14 @@ public:
     if (index_.find(id) == index_.end())
       return {Outcome::UnknownId, {}};
 
+    if (newQuantity <= 0)
+      return {Outcome::InvalidQuantity, {}};
+
     Order &o = *index_.find(id)->second;
     auto oldPrice = o.price;
     auto oldQty = o.quantity;
 
-    if (newPrice == oldPrice && newQuantity < oldQty) {
+    if (newPrice == oldPrice && newQuantity <= oldQty) {
       o.quantity = newQuantity;
       return {Outcome::Accepted, {}};
     }
