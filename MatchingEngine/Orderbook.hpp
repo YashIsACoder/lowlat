@@ -19,7 +19,7 @@ using Quantity = std::int64_t;
 
 enum class Side { Buy, Sell };
 
-enum class Outcome { Accepted, DuplicateId, InvalidQuantity };
+enum class Outcome { Accepted, DuplicateId, InvalidQuantity, UnknownId };
 
 struct Order {
   OrderId id;
@@ -133,9 +133,9 @@ public:
     return true;
   }
 
-  bool modify(OrderId id, Price newPrice, Quantity newQuantity) {
+  AddResult modify(OrderId id, Price newPrice, Quantity newQuantity) {
     if (index_.find(id) == index_.end())
-      return false;
+      return {Outcome::UnknownId, {}};
 
     Order &o = *index_.find(id)->second;
     auto oldPrice = o.price;
@@ -143,13 +143,11 @@ public:
 
     if (newPrice == oldPrice && newQuantity < oldQty) {
       o.quantity = newQuantity;
-      return true;
+      return {Outcome::Accepted, {}};
     }
     Order newOrder = {id, o.side, newPrice, newQuantity};
     cancel(id);
-    add(newOrder);
-
-    return true;
+    return add(newOrder);
   }
 
   std::optional<Price> bestBid() const {
