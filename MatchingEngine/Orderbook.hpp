@@ -45,9 +45,14 @@ struct Level {
 class OrderBook {
   std::map<Price, std::list<Order>> bids_;
   std::map<Price, std::list<Order>> asks_;
+  std::unordered_map<OrderId, std::list<OrderId>::iterator> index_;
 
 public:
-  AddResult add(const Order &o) {}
+  AddResult add(const Order &o) {
+    AddResult res{};
+
+    return res;
+  }
 
   bool cancel(OrderId id);
   bool modify(OrderId id, Price newPrice, Quantity newQuantity);
