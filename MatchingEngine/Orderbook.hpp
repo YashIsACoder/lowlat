@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <list>
 #include <map>
 #include <optional>
@@ -79,12 +80,34 @@ public:
 
   std::optional<Price> bestAsk() const {
     if (asks_.size()) {
+
       return asks_.begin()->first;
     }
     return std::nullopt;
   }
 
-  Quantity volumeAt(Side side, Price price) const;
+  Quantity volumeAt(Side side, Price price) const {
+    Quantity qty{};
+
+    if (side == Side::Buy) {
+      auto it = bids_.find(price);
+      if (it != bids_.end()) {
+        for (const auto &ord : it->second) {
+          qty += ord.quantity;
+        }
+      }
+    } else {
+      auto it = asks_.find(price);
+      if (it != asks_.end()) {
+        for (const auto &ord : it->second) {
+          qty += ord.quantity;
+        }
+      }
+    }
+
+    return qty;
+  }
+
   std::vector<Level> depth(Side side, std::size_t n_levels) const;
 };
 
