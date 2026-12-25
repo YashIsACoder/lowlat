@@ -59,6 +59,12 @@ public:
 
     AddResult res{};
 
+    auto px = o.price;
+
+    std::list<Order> &level = (o.side == Side::Buy) ? bids_[px] : asks_[px];
+
+    level.push_back(o);
+
     return res;
   }
 
@@ -71,12 +77,14 @@ public:
     }
     return std::nullopt;
   }
+
   std::optional<Price> bestAsk() const {
     if (asks_.size()) {
       return asks_.begin()->first;
     }
     return std::nullopt;
   }
+
   Quantity volumeAt(Side side, Price price) const;
   std::vector<Level> depth(Side side, std::size_t n_levels) const;
 };
