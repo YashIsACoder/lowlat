@@ -65,6 +65,13 @@ public:
     level.push_back(o);
     index_[id] = std::prev(level.end());
 
+    if (o.side == Side::Buy) {
+      while (qx > 0 && asks_.size() && px >= bestAsk()) {
+      }
+
+    } else {
+    }
+
     return res;
   }
 
@@ -78,6 +85,14 @@ public:
 
     level.erase(index_[id]);
     index_.erase(id);
+
+    if (!level.size()) {
+      if (side == Side::Buy) {
+        bids_.erase(px);
+      } else {
+        asks_.erase(px);
+      }
+    }
 
     return true;
   }
