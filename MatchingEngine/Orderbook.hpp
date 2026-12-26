@@ -168,13 +168,14 @@ public:
   }
 
   AddResult modify(OrderId id, Price new_price, Quantity new_quantity) {
-    if (index_.find(id) == index_.end())
+    auto it = index_.find(id);
+    if (it == index_.end())
       return {Outcome::UnknownId, {}};
 
     if (new_quantity <= 0)
       return {Outcome::InvalidQuantity, {}};
 
-    Order &order = *index_.find(id)->second;
+    Order &order = *it->second;
 
     if (new_price == order.price && new_quantity <= order.quantity) {
       order.quantity = new_quantity;
