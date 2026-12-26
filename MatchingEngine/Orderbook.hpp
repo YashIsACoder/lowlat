@@ -51,6 +51,14 @@ class OrderBook {
   std::unordered_map<OrderId, std::list<Order>::iterator> index_;
 
 public:
+  OrderBook() = default;
+
+  OrderBook(const OrderBook &) = delete;
+  OrderBook &operator=(const OrderBook &) = delete;
+
+  OrderBook(OrderBook &&) = default;
+  OrderBook &operator=(OrderBook &&) = default;
+
   AddResult add(const Order &o) {
     auto qx = o.quantity;
     auto id = o.id;

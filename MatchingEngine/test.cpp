@@ -411,8 +411,8 @@ struct SimpleBook {
             (buying ? it->price > o.price : it->price < o.price))
           continue;
         // Strictly better only, so the earliest wins a tie.
-        if (best == orders.end() || (buying ? it->price < best->price
-                                            : it->price > best->price))
+        if (best == orders.end() ||
+            (buying ? it->price < best->price : it->price > best->price))
           best = it;
       }
       if (best == orders.end())
@@ -497,7 +497,8 @@ void test_random_against_simple_version() {
       }
     } else {
       Order o{i, rng() % 2 ? Side::Buy : Side::Sell,
-              static_cast<int>(rng() % 10) + 95, static_cast<int>(rng() % 20) + 1};
+              static_cast<int>(rng() % 10) + 95,
+              static_cast<int>(rng() % 20) + 1};
       auto got = book.add(o).trades;
       auto want = simple.add(o);
       assert(got.size() == want.size());
@@ -523,6 +524,23 @@ void test_random_against_simple_version() {
       ++ask;
     }
   }
+}
+
+void test_move() {
+  OrderBook a;
+  a.add({1, Side::Buy, 100, 10});
+  OrderBook b = std::move(a);
+  assert(b.bestBid() == 100);
+  assert(b.volumeAt(Side::Buy, 100) == 10);
+  OrderBook c;
+  c.add({2, Side::Buy, 90, 19});
+  assert(c.volumeAt(Side::Buy, 90) == 19);
+  assert(c.bestBid() == 90);
+  c = std::move(b);
+  assert(c.bestBid() == 100);
+  assert(c.volumeAt(Side::Buy, 100) == 10);
+  assert(c.cancel(1));
+  assert(!c.cancel(2));
 }
 
 int main() {
@@ -555,5 +573,6 @@ int main() {
   test_modify_can_trade();
   test_modify_after_partial_fill();
   test_random_against_simple_version();
+  test_move();
   std::cout << "All tests passed\n";
 }
