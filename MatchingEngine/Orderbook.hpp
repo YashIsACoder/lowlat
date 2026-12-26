@@ -50,6 +50,34 @@ class OrderBook {
   std::map<Price, std::list<Order>> asks_;
   std::unordered_map<OrderId, std::list<Order>::iterator> index_;
 
+  template <typename Levels>
+  Quantity levelVolume(const Levels &levels, Price price) const {
+    Quantity qty{};
+    auto it = levels.find(price);
+    if (it != levels.end()) {
+      for (const auto &ord : it->second) {
+        qty += ord.quantity;
+      }
+    }
+    return qty;
+  }
+
+  template <typename Levels>
+  std::vector<Level> topLevels(const Levels &levels,
+                               std::size_t n_levels) const {
+    std::vector<Level> out{};
+
+    for (auto it = levels.begin(); it != levels.end() && out.size() < n_levels;
+         ++it) {
+      Quantity qty{};
+      for (const auto &o : it->second)
+        qty += o.quantity;
+      out.push_back({it->first, qty});
+    }
+
+    return out;
+  }
+
 public:
   OrderBook() = default;
 
@@ -178,43 +206,13 @@ public:
   }
 
   Quantity volumeAt(Side side, Price price) const {
-    Quantity qty{};
-
-    if (side == Side::Buy) {
-      auto it = bids_.find(price);
-      if (it != bids_.end()) {
-        for (const auto &ord : it->second) {
-          qty += ord.quantity;
-        }
-      }
-    } else {
-      auto it = asks_.find(price);
-      if (it != asks_.end()) {
-        for (const auto &ord : it->second) {
-          qty += ord.quantity;
-        }
-      }
-    }
-
-    return qty;
+    return side == Side::Buy ? levelVolume(bids_, price)
+                             : levelVolume(asks_, price);
   }
 
   std::vector<Level> depth(Side side, std::size_t n_levels) const {
-    std::vector<Level> out{};
-
-    if (side == Side::Buy) {
-      for (auto it = bids_.begin(); it != bids_.end() && out.size() < n_levels;
-           ++it) {
-        out.push_back({it->first, volumeAt(side, it->first)});
-      }
-    } else {
-      for (auto it = asks_.begin(); it != asks_.end() && out.size() < n_levels;
-           ++it) {
-        out.push_back({it->first, volumeAt(side, it->first)});
-      }
-    }
-
-    return out;
+    return (side == Side::Buy) ? topLevels(bids_, n_levels)
+                               : topLevels(asks_, n_levels);
   }
 };
 

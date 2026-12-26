@@ -133,6 +133,32 @@ void test_depth() {
   assert(asks[1].price == 103 && asks[1].volume == 2);
 }
 
+void test_sell_side_volume_and_depth() {
+  OrderBook book;
+  assert(book.depth(Side::Sell, 5).empty());
+  assert(book.volumeAt(Side::Sell, 101) == 0);
+
+  book.add({1, Side::Sell, 101, 5});
+  book.add({2, Side::Sell, 101, 3});
+  book.add({3, Side::Sell, 102, 4});
+  book.add({4, Side::Sell, 104, 6});
+  assert(book.volumeAt(Side::Sell, 101) == 8);
+
+  // Stops at n levels, lowest price first.
+  auto asks = book.depth(Side::Sell, 2);
+  assert(asks.size() == 2);
+  assert(asks[0].price == 101 && asks[0].volume == 8);
+  assert(asks[1].price == 102 && asks[1].volume == 4);
+
+  // Both follow a partial fill, then a cancel that empties the level.
+  book.add({5, Side::Buy, 101, 6});
+  assert(book.volumeAt(Side::Sell, 101) == 2);
+  assert(book.depth(Side::Sell, 1)[0].volume == 2);
+  assert(book.cancel(2));
+  assert(book.volumeAt(Side::Sell, 101) == 0);
+  assert(book.depth(Side::Sell, 1)[0].price == 102);
+}
+
 void test_cancel_unknown_id() {
   OrderBook book;
   assert(!book.cancel(1)); // empty book
@@ -539,6 +565,7 @@ void test_move() {
   c = std::move(b);
   assert(c.bestBid() == 100);
   assert(c.volumeAt(Side::Buy, 100) == 10);
+  assert(c.volumeAt(Side::Buy, 90) == 0);
   assert(c.cancel(1));
   assert(!c.cancel(2));
 }
@@ -553,6 +580,7 @@ int main() {
   test_negative_and_zero_prices();
   test_volume_at();
   test_depth();
+  test_sell_side_volume_and_depth();
   test_cancel_unknown_id();
   test_cancel_from_middle_of_level();
   test_cancel_last_order_at_level();
