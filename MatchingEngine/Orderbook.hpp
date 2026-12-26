@@ -120,15 +120,16 @@ public:
   }
 
   bool cancel(OrderId id) {
-    if (index_.find(id) == index_.end())
+    auto it = index_.find(id);
+    if (it == index_.end())
       return false;
-    auto side = index_[id]->side;
-    auto px = index_[id]->price;
+    auto side = it->second->side;
+    auto px = it->second->price;
 
     std::list<Order> &level = (side == Side::Buy) ? bids_[px] : asks_[px];
 
-    level.erase(index_[id]);
-    index_.erase(id);
+    level.erase(it->second);
+    index_.erase(it);
 
     if (level.empty()) {
       if (side == Side::Buy) {
